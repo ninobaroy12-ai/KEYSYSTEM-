@@ -1,0 +1,34 @@
+name: Daily Text Rotation
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  rotate-text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Rotate text
+        run: |
+          DAY=$(($(date +%s) / 86400))
+          INDEX=$((DAY % 4))
+          
+          case $INDEX in
+            0) TEXT="DevH" ;;
+            1) TEXT="DevIMU" ;;
+            2) TEXT="IMU" ;;
+            3) TEXT="H" ;;
+          esac
+          
+          echo "$TEXT" > "Key System.txt"
+      
+      - name: Commit and push
+        run: |
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          git add "Key System.txt"
+          git commit -m "Auto-rotate: $(date +%Y-%m-%d) - Updated text"
+          git push
